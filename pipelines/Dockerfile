@@ -20,6 +20,7 @@ RUN pip install --no-cache-dir --root-user-action=ignore -r /tmp/requirements.tx
 COPY dataset.yaml params.yaml ./
 COPY src/ src/
 COPY gx/ gx/
+COPY tests/ tests/
 COPY pipelines/__init__.py pipelines/stage.py pipelines/
 
 # src et pipelines importables depuis n'importe quel dossier, dataset.yaml trouvé partout.
