@@ -151,10 +151,9 @@ assert "Dataset Drift" in (tmp / "drift.html").read_text(encoding="utf-8")  # ra
 EOF
 }
 drift_detected_ok() {
-  # Scénario de params.yaml (drift.simulation) : le gate doit le signaler (code retour 1)
+  # --no-fail permet de récupérer le rapport JSON tout en vérifiant que le drift est détecté.
   py - "$TMP" <<'EOF'
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -168,14 +167,11 @@ from src.simulate import drift
 tmp = Path(sys.argv[1])
 scenario = yaml.safe_load(Path("params.yaml").read_text())["drift"]["simulation"]
 drift(pd.read_csv(CURRENT_CSV), scenario).to_csv(tmp / "drifted.csv", index=False)
-try:
-    run_stage("src.detect_drift", args=["reference.csv", "current.csv"],
-              inputs={"reference.csv": REFERENCE_CSV, "current.csv": tmp / "drifted.csv"},
-              outputs={str(REPORT_JSON): tmp / "drift-sim.json"})
-except subprocess.CalledProcessError:
-    assert json.loads((tmp / "drift-sim.json").read_text())["drifted"]
-    sys.exit(0)
-sys.exit("drift simulé non détecté")
+run_stage("src.detect_drift", args=["reference.csv", "current.csv", "--no-fail"],
+          inputs={"reference.csv": REFERENCE_CSV, "current.csv": tmp / "drifted.csv"},
+          outputs={str(REPORT_JSON): tmp / "drift-sim.json"})
+summary = json.loads((tmp / "drift-sim.json").read_text())
+assert summary["drift_detected"] and summary["drifted"], summary
 EOF
 }
 
