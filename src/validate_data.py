@@ -42,11 +42,7 @@ def build_expectations(cfg: DatasetConfig, ref: pd.DataFrame) -> list:
     E = gx.expectations
     expectations = []
     add = expectations.append
-    numeric = [
-        c
-        for c in cfg.columns
-        if c != cfg.target and pd.api.types.is_numeric_dtype(ref[c])
-    ]
+    numeric = [c for c in cfg.columns if c != cfg.target and pd.api.types.is_numeric_dtype(ref[c])]
     categorical = [c for c in cfg.columns if c not in numeric and c != cfg.target]
 
     add(E.ExpectTableColumnsToMatchSet(column_set=cfg.columns, exact_match=False))
@@ -110,9 +106,7 @@ def save_suite(expectations: list) -> gx.ExpectationSuite:
         .add_dataframe_asset("dataframe")
         .add_batch_definition_whole_dataframe("full")
     )
-    suite = context.suites.add_or_update(
-        gx.ExpectationSuite(name=SUITE, expectations=expectations)
-    )
+    suite = context.suites.add_or_update(gx.ExpectationSuite(name=SUITE, expectations=expectations))
     definition = context.validation_definitions.add_or_update(
         gx.ValidationDefinition(name=SUITE, data=batch, suite=suite)
     )
@@ -145,9 +139,7 @@ def validate(cfg: DatasetConfig, df: pd.DataFrame):
 def check_name(r) -> str:
     """Nom lisible d'une expectation : type(colonne), et sa description s'il y en a."""
     config = r.expectation_config
-    name = config.type + (
-        f"({config.kwargs['column']})" if "column" in config.kwargs else ""
-    )
+    name = config.type + (f"({config.kwargs['column']})" if "column" in config.kwargs else "")
     return f"{name} : {config.description}" if config.description else name
 
 
@@ -160,9 +152,7 @@ def expected(r) -> str:
     """Les paramètres de l'expectation : bornes, ensemble de valeurs, tolérance."""
     kwargs = r.expectation_config.kwargs
     return ", ".join(
-        f"{k}={str(v)[:80]}"
-        for k, v in kwargs.items()
-        if k not in ("column", "batch_id")
+        f"{k}={str(v)[:80]}" for k, v in kwargs.items() if k not in ("column", "batch_id")
     )
 
 
@@ -230,9 +220,7 @@ def main() -> int:
         "failed": failed,
         "rows": len(df),
         "positive_rate": (
-            round(float(cfg.encode_target(df[cfg.target]).mean()), 4)
-            if has_target
-            else None
+            round(float(cfg.encode_target(df[cfg.target]).mean()), 4) if has_target else None
         ),
         "suite": SUITE,
     }

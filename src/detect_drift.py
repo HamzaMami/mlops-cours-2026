@@ -55,9 +55,9 @@ def column_drift(ref: pd.Series, cur: pd.Series, numeric: bool) -> dict:
 
 def numeric_columns(cfg: DatasetConfig, ref: pd.DataFrame) -> list[str]:
     return [
-        c for c in cfg.columns
-        if c not in (cfg.target, *cfg.categorical)
-        and pd.api.types.is_numeric_dtype(ref[c])
+        c
+        for c in cfg.columns
+        if c not in (cfg.target, *cfg.categorical) and pd.api.types.is_numeric_dtype(ref[c])
     ]
 
 

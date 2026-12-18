@@ -15,10 +15,10 @@ import os
 
 from kfp import dsl
 from kfp.dsl import (
+    HTML,
     Artifact,
     ClassificationMetrics,
     Dataset,
-    HTML,
     Input,
     Markdown,
     Metrics,
